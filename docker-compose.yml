@@ -1,14 +1,36 @@
+# **** WITHOUT NGINX ***
+# version: '3.8' 
+
+# services:
+#   app:
+#     # این یعنی: همین پوشه جاری (.) را بیلد کن
+#     build: .
+#     # اگر سرور ریستارت شد، برنامه خودکار روشن شود
+#     restart: always
+#     # پورت ۳۰۰۰ کانتینر را به ۸۰ (پورت وب) سرور وصل کن
+#     ports:
+#       - "80:3000"
+#     # متغیرهای محیطی (بعدا این‌ها را امن‌تر می‌کنیم)
+#     environment:
+#       - NODE_ENV=production
+
 version: '3.8'
 
 services:
   app:
-    # این یعنی: همین پوشه جاری (.) را بیلد کن
     build: .
-    # اگر سرور ریستارت شد، برنامه خودکار روشن شود
     restart: always
-    # پورت ۳۰۰۰ کانتینر را به ۸۰ (پورت وب) سرور وصل کن
-    ports:
-      - "80:3000"
-    # متغیرهای محیطی (بعدا این‌ها را امن‌تر می‌کنیم)
+    # ports:  <-- این قسمت حذف شد! نود جی‌اس دیگر به بیرون راه ندارد
+    #   - "80:3000"
     environment:
       - NODE_ENV=production
+
+  nginx:
+    image: nginx:alpine
+    restart: always
+    ports:
+      - "80:80" # فقط انجین‌اکس با دنیای بیرون حرف می‌زند
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf # اتصال تنظیمات
+    depends_on:
+      - app # یعنی اول اپلیکیشن روشن شود، بعد انجین‌اکس
