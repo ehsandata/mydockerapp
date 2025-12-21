@@ -3,7 +3,7 @@ name: Deploy to DigitalOcean
 on:
   push:
     branches:
-      - main  # هر وقت روی برنچ main پوش شد، اجرا شو
+      - main
 
 jobs:
   deploy:
@@ -20,11 +20,9 @@ jobs:
           key: ${{ secrets.DO_SSH_KEY }}
           port: 22
           script: |
-            # رفتن به پوشه پروژه
             cd /var/www/app
-            
-            # دریافت آخرین کدها
-            git pull origin main
-            
-            # بازسازی و اجرای مجدد کانتینرها
-            docker compose up -d --build --remove-orphans
+            git fetch --all
+            git reset --hard origin/main
+            docker compose down
+            docker compose up -d --build --force-recreate --remove-orphans
+            docker image prune -f
