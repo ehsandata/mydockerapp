@@ -1,0 +1,30 @@
+name: Deploy to DigitalOcean
+
+on:
+  push:
+    branches:
+      - main  # هر وقت روی برنچ main پوش شد، اجرا شو
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DO_HOST }}
+          username: ${{ secrets.DO_USER }}
+          key: ${{ secrets.DO_SSH_KEY }}
+          port: 22
+          script: |
+            # رفتن به پوشه پروژه
+            cd /var/www/app
+            
+            # دریافت آخرین کدها
+            git pull origin main
+            
+            # بازسازی و اجرای مجدد کانتینرها
+            docker compose up -d --build --remove-orphans
